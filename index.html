@@ -152,6 +152,13 @@ button{font:inherit;color:inherit}
   <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5H7.5L12 5.5V18.5L7.5 14.5H4Z" fill="currentColor"/><path d="M15.5 9C16.6 10.3 16.6 13.7 15.5 15M18.2 6.5C20.6 9.4 20.6 14.6 18.2 17.5"/></svg>
   <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5H7.5L12 5.5V18.5L7.5 14.5H4Z" fill="currentColor"/><path d="M16 9.5L21 14.5M21 9.5L16 14.5"/></svg>
 </button>
+<div class="cue" id="cue" aria-hidden="true"><span>Scroll down</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8L12 14L18 8"/><path d="M6 13L12 19L18 13" opacity=".55"/></svg></div>
+<style>
+.cue{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:15;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 18px 4px;border-radius:999px;background:rgba(101,19,33,.85);border:1px solid #c9a46e;color:#f3dfbd;font:600 15px/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.04em;box-shadow:0 6px 16px rgba(20,0,5,.4);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.cue.show{opacity:1;visibility:visible}
+.cue svg{width:22px;height:22px;animation:nudge 1.5s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(-2px)}50%{transform:translateY(5px)}}
+</style>
 <noscript><style>#stage{display:none}#inv{opacity:1!important;visibility:visible!important}</style></noscript>
 
 <style>
@@ -270,7 +277,7 @@ html:not(.opened) body{overflow:hidden;height:100vh}
         </div>
       </div>
       <div class="rule" aria-hidden="true"><i>&#10070;</i></div>
-      <p class="it">Your gracious presence and heartfelt <u>duas</u> will make<br>our happiness complete.</p>
+      <p class="it">Your gracious presence and heartfelt duas will make<br>our happiness complete.</p>
       <p class="small" style="margin-top:16px">With love and duas,<br>The Families of<br><span style="white-space:nowrap">Halima Iffat Samia</span> &amp; <span style="white-space:nowrap">Dr. Abdur Rahman Asif Chowdhury</span></p>
       <button class="go" type="button" data-go="venue">Venue location &amp; directions</button>
     </article>
@@ -356,6 +363,7 @@ footer{text-align:center;padding:36px 16px 8px}
   const env = document.getElementById('env');
   const inv = document.getElementById('inv');
   const note = document.getElementById('note');
+  const cue = document.getElementById('cue');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const timers = [];
   let busy = false;
@@ -366,6 +374,7 @@ footer{text-align:center;padding:36px 16px 8px}
     window.scrollTo(0, 0);
     try { inv.focus({ preventScroll: true }); } catch (e) {}
     if (film) timers.push(setTimeout(glide, 1800));
+    else timers.push(setTimeout(() => { if (window.scrollY < 40) cue.classList.add('show'); }, 900));
   };
 
   // #film: after the seal is tapped, the page glides down by itself, for a smooth screen recording
@@ -385,6 +394,7 @@ footer{text-align:center;padding:36px 16px 8px}
     };
     requestAnimationFrame(step);
   };
+  window.addEventListener('scroll', () => { if (window.scrollY > 40) cue.classList.remove('show'); }, { passive: true });
   ['touchstart', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, () => { gliding = false; }, { passive: true }));
   if (film) root.classList.add('film');
 
@@ -403,6 +413,7 @@ footer{text-align:center;padding:36px 16px 8px}
     env.classList.remove('opening');
     stage.classList.remove('fade');
     root.classList.remove('opened');
+    cue.classList.remove('show');
     window.scrollTo(0, 0);
     env.focus();
   };
